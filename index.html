@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOAP CARE | Premium Order</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-green: #20a866;
+            --light-bg: #f8f9fa;
+            --border-color: #e0e0e0;
+            --text-dark: #333;
+            --text-muted: #999;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0; min-height: 100vh; 
+            font-family: 'Outfit', sans-serif;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            padding: 20px 15px;
+        }
+
+        .container { width: 100%; max-width: 500px; margin: auto; }
+
+        h1 { 
+            text-align: center; 
+            color: #1a1a1a; 
+            font-weight: 800; 
+            font-size: 38px; margin: 0; 
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        #stepLabel {
+            text-align: center; color: var(--primary-green); 
+            font-size: 12px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px; 
+            margin-bottom: 25px; margin-top: 5px;
+        }
+
+        /* PROGRESS DOTS */
+        .progress { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+        .dot { width: 12px; height: 12px; background: #e0e0e0; border-radius: 50%; transition: 0.4s; }
+        .dot.active { background: var(--primary-green); transform: scale(1.2); }
+
+        .form-box { background: white; width: 100%; }
+
+        .form-step { display: none; }
+        .form-step.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* INPUT STYLES */
+        input, textarea {
+            width: 100%; padding: 15px; margin-bottom: 15px;
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; outline: none; font-size: 15px;
+            background: #fff; transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary-green); box-shadow: 0 0 0 4px rgba(32,168,102,0.1); }
+
+        /* SOAP CARD */
+        .soap-card {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; border: 1px solid var(--border-color);
+            border-radius: 18px; margin-bottom: 12px;
+            background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .soap-name { flex: 1; font-weight: 600; font-size: 15px; color: #444; }
+        
+        .price-section { text-align: center; width: 80px; }
+        .mrp { font-size: 11px; color: var(--text-muted); text-decoration: line-through; display: block; }
+        .offer { font-size: 16px; font-weight: 700; color: var(--primary-green); display: block; }
+
+        .qty-pill { 
+            display: flex; align-items: center; background: #f1f1f1; 
+            border-radius: 12px; padding: 4px; border: 1px solid #eee;
+            margin-left: 15px;
+        }
+        .qty-pill button { 
+            width: 32px; height: 32px; border: none; background: white; 
+            border-radius: 8px; font-size: 18px; cursor: pointer; color: #333;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .qty-val { width: 35px; text-align: center; font-weight: 700; font-size: 15px; }
+
+        /* BUTTONS */
+        .btn-next {
+            width: 100%; padding: 16px; background: var(--primary-green);
+            color: white; border: none; border-radius: 15px;
+            font-weight: 700; font-size: 16px; cursor: pointer;
+            transition: 0.3s; margin-top: 10px;
+        }
+        .btn-back { background: none; border: none; color: var(--text-muted); width: 100%; margin-top: 10px; cursor: pointer; font-weight: 600; }
+
+        /* SUMMARY */
+        .summary-card { background: #f8f9fa; padding: 20px; border-radius: 18px; margin-top: 20px; border: 1px solid #eee; }
+        .sum-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .total-row { border-top: 1px solid #ddd; padding-top: 12px; margin-top: 10px; font-weight: 700; font-size: 18px; color: #1a1a1a; }
+        .savings { color: var(--primary-green); font-weight: 700; }
+
+        /* QR */
+        .qr-box { text-align: center; padding: 20px; border: 1px solid #eee; border-radius: 20px; background: #fff; }
+        .qr-box img { width: 180px; margin-bottom: 10px; }
+        .copy-upi { 
+            font-size: 12px; font-weight: 700; color: var(--primary-green); 
+            cursor: pointer; background: #f0fdf4; padding: 10px 15px; border-radius: 10px;
+            display: inline-block; border: 1px dashed var(--primary-green);
+        }
+
+        .success-page { text-align: center; padding: 40px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SOAP CARE</h1>
+    <div id="stepLabel">PERSONAL DETAILS</div>
+
+    <div class="progress">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <div class="form-box">
+        <!-- STEP 1 -->
+        <div class="form-step active" id="step1">
+            <input type="text" id="fullName" placeholder="Full Name *">
+            <input type="tel" id="mobile" placeholder="Mobile Number *">
+            <textarea id="fullAddress" placeholder="Full Delivery Address *"></textarea>
+            <input type="text" id="city" placeholder="City *">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <input type="text" id="state" placeholder="State *">
+                <input type="text" id="pinCode" placeholder="Pin Code *">
+            </div>
+            <button class="btn-next" onclick="validateStep1()">Next: Choose Soaps →</button>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="form-step" id="step2">
+            <div id="soapList"></div>
+            
+            <div class="summary-card">
+                <div class="sum-row"><span>Quantity</span><span id="totalQty">0</span></div>
+                <div class="sum-row"><span>Sub-total</span><span id="totalPrice">₹0</span></div>
+                <div class="sum-row"><span>Shipping</span><span>₹40</span></div>
+                <div id="savingsRow" class="sum-row savings" style="display:none;">
+                    <span>Total Savings</span><span id="totalSavings">₹0</span>
+                </div>
+                <div class="sum-row total-row"><span>Grand Total</span><span id="grandTotal">₹40</span></div>
+            </div>
+            <button class="btn-next" onclick="validateStep2()">Review & Pay →</button>
+            <button class="btn-back" onclick="previousStep()">← Back</button>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="form-step" id="step3">
+            <div id="orderPreviewBox" style="background:#f8f9fa; padding:15px; border-radius:15px; font-size:13px; margin-bottom:20px; border-left:4px solid var(--primary-green);"></div>
+            
+            <div class="qr-box">
+                <p style="font-weight:700; margin-bottom:10px;">Pay Amount: <span id="payAmountBadge" style="color:var(--primary-green);">₹0</span></p>
+                <img id="dynamicQr" src="" alt="UPI QR">
+                <br>
+                <div class="copy-upi" id="upiBtn" onclick="copyUpiId()">Tap to Copy UPI ID 📋</div>
+            </div>
+
+            <input type="text" id="transactionId" maxlength="12" placeholder="Enter 12-Digit UTR Number *" style="margin-top:20px;">
+            <textarea id="orderNote" placeholder="Special delivery note? (Optional)"></textarea>
+
+            <button class="btn-next" id="submitBtn" onclick="submitFinalOrder()">FINALIZE ON WHATSAPP</button>
+            <button class="btn-back" onclick="previousStep()">← Edit Order</button>
+        </div>
+
+        <!-- STEP 4: SUCCESS -->
+        <div class="form-step" id="step4">
+            <div class="success-page">
+                <div style="font-size:60px;">✅</div>
+                <h2>Order Sent!</h2>
+                <p style="color:var(--text-muted); margin-bottom:30px;">Thank you for shopping. We have received your order details.</p>
+                <div style="background:#f8f9fa; padding:20px; border-radius:15px; margin-bottom:30px;">
+                    <small style="color:var(--text-muted); display:block;">ORDER ID</small>
+                    <strong id="finalOrderIdDisplay" style="font-size:20px;">#000000</strong>
+                </div>
+                <button class="btn-next" onclick="location.reload()">Done - New Order</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CONFIG = {
+    upiId: "9409553531@kotak",
+    payeeName: "Harsh",
+    whatsAppNo: "919409553531",
+    googleSheetUrl: "https://script.google.com/macros/s/AKfycbz2pCC0Vzhs0Y9lIk9gkpmzH-WrbUj6aKDTVzwcOCSEyuATtMt2Kqey_kldlKJMRW0fPA/exec"
+};
+
+const soaps = [
+    { name: "Aloevera Soap", mrp: 120, price: 99 },
+    { name: "Amla-Aritha-Shikakai", mrp: 120, price: 99 },
+    { name: "Camphor Soap", mrp: 120, price: 99 },
+    { name: "Vitamin C Soap", mrp: 120, price: 99 },
+    { name: "Multani Mitti Soap", mrp: 120, price: 99 },
+    { name: "Lemon Soap", mrp: 120, price: 99 },
+    { name: "Rose Soap", mrp: 120, price: 99 },
+    { name: "Neem Soap", mrp: 120, price: 99 },
+    { name: "Kesuda Soap", mrp: 140, price: 119 },
+    { name: "Kesar Chandan", mrp: 140, price: 119 },
+    { name: "Charcoal Soap", mrp: 140, price: 119 },
+    { name: "Rice Potato Soap", mrp: 120, price: 119 },
+    { name: "D Tan Soap", mrp: 140, price: 119 },
+    { name: "Ubtan Soap", mrp: 140, price: 119 }
+];
+
+let currentStep = 0;
+let finalAmount = 0;
+
+function renderSoaps() {
+    const container = document.getElementById('soapList');
+    soaps.forEach((s) => {
+        container.innerHTML += `
+        <div class="soap-card" data-name="${s.name}" data-mrp="${s.mrp}" data-price="${s.price}">
+            <div class="soap-name">${s.name}</div>
+            <div class="price-section">
+                <span class="mrp">₹${s.mrp}</span>
+                <span class="offer">₹${s.price}</span>
+            </div>
+            <div class="qty-pill">
+                <button onclick="changeQty(this, -1)">−</button>
+                <span class="qty-val">0</span>
+                <button onclick="changeQty(this, 1)">+</button>
+            </div>
+        </div>`;
+    });
+}
+
+function showStep(n) {
+    const steps = document.querySelectorAll(".form-step");
+    const dots = document.querySelectorAll(".dot");
+    const labels = ["Personal Details", "Boutique Collection", "Confirmation", "Order Complete"];
+    
+    document.getElementById('stepLabel').innerText = labels[n];
+    steps.forEach(s => s.classList.remove('active'));
+    steps[n].classList.add('active');
+    
+    dots.forEach((d, i) => {
+        i <= n ? d.classList.add('active') : d.classList.remove('active');
+    });
+    currentStep = n; window.scrollTo(0, 0);
+}
+
+function previousStep() { if(currentStep > 0) showStep(currentStep - 1); }
+
+function validateStep1() {
+    const f = ['fullName', 'mobile', 'fullAddress', 'city', 'state', 'pinCode'];
+    let v = true; 
+    f.forEach(id => { 
+        const el = document.getElementById(id); 
+        if(!el.value.trim()){ el.style.borderColor = "#ff4d4d"; v = false; } 
+        else el.style.borderColor = "#e0e0e0"; 
+    });
+    if(v) showStep(1);
+}
+
+function changeQty(btn, c) {
+    const qEl = btn.parentElement.querySelector('.qty-val');
+    let q = parseInt(qEl.innerText) + c;
+    if(q < 0) q = 0; qEl.innerText = q; updateTotals();
+}
+
+function updateTotals() {
+    let tQ = 0, tP = 0, tM = 0;
+    document.querySelectorAll('.soap-card').forEach(card => {
+        let q = parseInt(card.querySelector('.qty-val').innerText);
+        if(q > 0) { 
+            tQ += q; 
+            tP += (q * parseInt(card.dataset.price)); 
+            tM += (q * parseInt(card.dataset.mrp)); 
+        }
+    });
+    finalAmount = tQ > 0 ? (tP + 40) : 40;
+    document.getElementById('totalQty').innerText = tQ;
+    document.getElementById('totalPrice').innerText = "₹" + tP;
+    document.getElementById('grandTotal').innerText = "₹" + finalAmount;
+    let s = tM - tP;
+    if(s > 0 && tQ > 0) { 
+        document.getElementById('savingsRow').style.display = 'flex'; 
+        document.getElementById('totalSavings').innerText = "₹" + s; 
+    } else { document.getElementById('savingsRow').style.display = 'none'; }
+}
+
+function validateStep2() {
+    if(parseInt(document.getElementById('totalQty').innerText) <= 0) return alert("Please select items.");
+    const name = document.getElementById('fullName').value;
+    const addr = `${document.getElementById('fullAddress').value}, ${document.getElementById('city').value}`;
+    let items = "";
+    document.querySelectorAll('.soap-card').forEach(card => { 
+        let q = parseInt(card.querySelector('.qty-val').innerText); 
+        if(q > 0) items += `• ${card.dataset.name} (x${q})<br>`; 
+    });
+    document.getElementById('orderPreviewBox').innerHTML = `<b>Name:</b> ${name}<br><b>Address:</b> ${addr}<br><b>Items:</b><br>${items}`;
+    document.getElementById('payAmountBadge').innerText = "₹" + finalAmount;
+    const upiUrl = `upi://pay?pa=${CONFIG.upiId}&pn=${encodeURIComponent(CONFIG.payeeName)}&am=${finalAmount}&cu=INR`;
+    document.getElementById('dynamicQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+    showStep(2);
+}
+
+function copyUpiId() {
+    navigator.clipboard.writeText(CONFIG.upiId).then(() => {
+        const btn = document.getElementById('upiBtn');
+        btn.innerText = "COPIED! ✅";
+        setTimeout(() => { btn.innerText = "Tap to Copy UPI ID 📋"; }, 2000);
+    });
+}
+
+async function submitFinalOrder() {
+    const utr = document.getElementById('transactionId').value.trim();
+    if(utr.length < 10) return alert("Invalid UTR.");
+    const orderId = "SC-" + Math.floor(100000 + Math.random() * 900000);
+    const name = document.getElementById('fullName').value;
+    const phone = document.getElementById('mobile').value;
+    const fullAddr = `${document.getElementById('fullAddress').value}, ${document.getElementById('city').value}, ${document.getElementById('state').value} - ${document.getElementById('pinCode').value}`;
+    let soapText = "";
+    document.querySelectorAll('.soap-card').forEach(card => { 
+        let q = parseInt(card.querySelector('.qty-val').innerText); 
+        if (q > 0) soapText += `• ${card.dataset.name} x ${q} (₹${card.dataset.price * q})%0A`; 
+    });
+    
+    const orderData = { fullName: name, mobile: phone, fullAddress: fullAddr, soap: soapText, total: finalAmount, utr: utr };
+    try { await fetch(CONFIG.googleSheetUrl, { method: "POST", mode: "no-cors", body: JSON.stringify(orderData) }); } catch (e) { }
+
+    const message = `🌿 *PREPAID ORDER* 🌿%0A*Order ID:* %23${orderId}%0A--------------------------------%0A👤 *Name:* ${encodeURIComponent(name)}%0A📞 *Mobile:* ${encodeURIComponent(phone)}%0A📍 *Address:* ${encodeURIComponent(fullAddr)}%0A--------------------------------%0A🧼 *Order Items:*%0A${soapText}🚚 *Shipping:* + ₹40%0A💵 *Total Paid:* ₹${finalAmount}%0A🔢 *UTR No:* ${encodeURIComponent(utr)}%0A--------------------------------%0A✅ *Payment Confirmed — Kindly Verify & Ship My Order.*`;
+    
+    document.getElementById('finalOrderIdDisplay').innerText = "#" + orderId;
+    showStep(3);
+    window.open(`https://wa.me/${CONFIG.whatsAppNo}?text=${message}`, "_blank");
+}
+
+renderSoaps();
+</script>
+</body>
+</html>
